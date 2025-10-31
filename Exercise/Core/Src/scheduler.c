@@ -16,12 +16,13 @@ void SCH_Init(void)
 
 void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTimer
 {
-	/*
+
 	if(current_size_task == SCH_MAX_TASKS) return;
+	uint32_t adjustedDelay = DELAY / TICK;
 	if (current_size_task == 0) // truong mang rong
 	{
 		SCH_tasks_G[0].pTask = pFunction;
-		SCH_tasks_G[0].Delay = DELAY / TICK;
+		SCH_tasks_G[0].Delay = adjustedDelay;
 		SCH_tasks_G[0].Period = PERIOD / TICK;
 		SCH_tasks_G[0].Runme = 0;
 		SCH_tasks_G[0].TaskID = 0;
@@ -29,34 +30,35 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
 	else
 	{
 		int indexTmport = 0;
-		for (int i = 0; i < current_size_task - 1; i++)
+		int i = 0;
+		while (i <= current_size_task - 1 && i >= 0)
 		{
-			if (DELAY >= SCH_tasks_G[i].Delay)
+			if (adjustedDelay >= SCH_tasks_G[i].Delay)
 			{
-				DELAY -= SCH_tasks_G[i].Delay;
-				indexTmport++:
+				adjustedDelay -= SCH_tasks_G[i].Delay;
+				indexTmport++;
+				i++;
 			}
-			else break;
+			else i = -1;
 		}
-		for (uint8_t i = current_size_task - 1; i >= indexTmport; i--)
+		for (int i = current_size_task - 1; i >= indexTmport; i--)
 		{
-			SCH_tasks_G[i].Delay -= DELAY;
+			SCH_tasks_G[i].Delay -= adjustedDelay;
 			SCH_tasks_G[i + 1] = SCH_tasks_G[i];
 			SCH_tasks_G[i + 1].TaskID++;
 		}
-		SCH_tasks_G[1] = SCH_tasks_G[0];
-		SCH_tasks_G[1].TaskID = 1;
-		SCH_tasks_G[0].pTask = pFunction;
-		SCH_tasks_G[0].Delay = DELAY / TICK;
-		SCH_tasks_G[0].Period = PERIOD / TICK;
-		SCH_tasks_G[0].Runme = 0;
-		SCH_tasks_G[0].TaskID = 0;
-	}*/
+		SCH_tasks_G[indexTmport].pTask = pFunction;
+		SCH_tasks_G[indexTmport].Delay = adjustedDelay;
+		SCH_tasks_G[indexTmport].Period = PERIOD / TICK;
+		SCH_tasks_G[indexTmport].Runme = 0;
+		SCH_tasks_G[indexTmport].TaskID = 0;
+	}
+	current_size_task++;
 
 
 
 
-
+/*
 	if(current_size_task == SCH_MAX_TASKS) return;
 	if (current_size_task == 0) // truong mang rong
 	{
@@ -93,13 +95,20 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
 				SCH_tasks_G[idx + 1] = SCH_tasks_G[idx];
 				SCH_tasks_G[idx + 1].TaskID = idx + 1;
 				idx--;
-				/*if (DELAY < SCH_tasks_G[idx].Delay)
+
+
+
+				if (DELAY < SCH_tasks_G[idx].Delay)
 				{
 					SCH_tasks_G[idx + 1] = SCH_tasks_G[idx];
 					SCH_tasks_G[idx + 1].TaskID = idx + 1;
 					idx--;
 				}
-				else idx = current_size_task;*/
+				else idx = current_size_task;
+
+
+
+
 			}
 			SCH_tasks_G[idx + 1].pTask = pFunction;
 			SCH_tasks_G[idx + 1].Delay = DELAY / TICK;
@@ -108,7 +117,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
 			SCH_tasks_G[idx + 1].TaskID = idx + 1;
 		}
 	}
-	current_size_task++;
+	current_size_task++;*/
 }
 
 void SCH_Update(void) // timerRun
@@ -118,7 +127,7 @@ void SCH_Update(void) // timerRun
 		if(SCH_tasks_G[0].Delay > 0)
 		{
 			SCH_tasks_G[0].Delay--;
-			delay_update++;
+			//delay_update++;
 		}
 		else
 		SCH_tasks_G[0].Runme += 1;
@@ -129,7 +138,7 @@ void SCH_Dispatch_Tasks(void) // check flag
 {
 	if (current_size_task == 0) return;
 
-	/*if (SCH_tasks_G[0].Runme > 0)
+	if (SCH_tasks_G[0].Runme > 0)
 	{
 		for (int i = 1; i < current_size_task; i++)
 		if (SCH_tasks_G[i].Delay == 0) SCH_tasks_G[i].Runme++;
@@ -147,9 +156,11 @@ void SCH_Dispatch_Tasks(void) // check flag
 			SCH_Delete_Task(0);
 			SCH_Add_Task(tmp.pTask, tmp.Period * TICK, tmp.Period * TICK);
 		}
-	}*/
+	}
 
-	if (SCH_tasks_G[0].Runme > 0)
+
+
+	/*if (SCH_tasks_G[0].Runme > 0)
 	{
 		for (int i = 1; i < current_size_task; i++)
 		{
@@ -171,18 +182,19 @@ void SCH_Dispatch_Tasks(void) // check flag
 			SCH_Delete_Task(0);
 			SCH_Add_Task(tmp.pTask, tmp.Period * TICK, tmp.Period * TICK);
 		}
-	}
+	}*/
 }
 
 void SCH_Delete_Task(uint32_t taskID)
 {
 	if (current_size_task == 0 || taskID > current_size_task - 1) return;
-	if(taskID >= 0 && taskID < current_size_task - 1)
+	uint32_t add_delay = SCH_tasks_G[taskID].Delay;
+	if(taskID < current_size_task - 1)
 	{
-		for (uint32_t i = taskID; i < current_size_task - 1; i++)
+		for (int i = taskID; i < current_size_task - 1; i++)
 		{
 			SCH_tasks_G[i].pTask = SCH_tasks_G[i + 1].pTask;
-			SCH_tasks_G[i].Delay = SCH_tasks_G[i + 1].Delay;
+			SCH_tasks_G[i].Delay = SCH_tasks_G[i + 1].Delay + add_delay;
 			SCH_tasks_G[i].Period = SCH_tasks_G[i + 1].Period;
 			SCH_tasks_G[i].Runme = SCH_tasks_G[i + 1].Runme;
 		}

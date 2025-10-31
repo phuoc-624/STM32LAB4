@@ -114,9 +114,9 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6, GPIO_PIN_SET);
-  SCH_Add_Task(Led_red, 50, 50);
-  SCH_Add_Task(Led_blue, 100, 100);
-  //SCH_Add_Task(Led_green, 1500, 1500);
+  //SCH_Add_Task(Led_red, 500, 500);
+  SCH_Add_Task(Led_blue, 1000, 1000);
+  SCH_Add_Task(Led_green, 1500, 1500);
   //SCH_Add_Task(Led_yellow, 2000, 2000);
   //SCH_Add_Task(Led_white, 2500, 2500);
   while (1)
