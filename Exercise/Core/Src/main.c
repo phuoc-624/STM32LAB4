@@ -49,13 +49,33 @@ TIM_HandleTypeDef htim2;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_TIM2_Init(void);
+static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+void Led_red()
+{
+	HAL_GPIO_TogglePin(LED_RED_GPIO_Port, LED_RED_Pin);
+}
+void Led_green()
+{
+	HAL_GPIO_TogglePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin);
+}
+void Led_white()
+{
+	HAL_GPIO_TogglePin(LED_WHITE_GPIO_Port, LED_WHITE_Pin);
+}
+void Led_yellow()
+{
+	HAL_GPIO_TogglePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin);
+}
+void Led_blue()
+{
+	HAL_GPIO_TogglePin(LED_BLUE_GPIO_Port, LED_BLUE_Pin);
+}
 /* USER CODE END 0 */
 
 /**
@@ -86,16 +106,23 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_TIM2_Init();
+  MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6, GPIO_PIN_SET);
+  SCH_Add_Task(Led_red, 50, 50);
+  SCH_Add_Task(Led_blue, 100, 100);
+  //SCH_Add_Task(Led_green, 1500, 1500);
+  //SCH_Add_Task(Led_yellow, 2000, 2000);
+  //SCH_Add_Task(Led_white, 2500, 2500);
   while (1)
   {
     /* USER CODE END WHILE */
-	 //Ex
+	  SCH_Dispatch_Tasks();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -181,10 +208,37 @@ static void MX_TIM2_Init(void)
 
 }
 
+/**
+  * @brief GPIO Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOA, LED_WHITE_Pin|LED_YELLOW_Pin|LED_GREEN_Pin|LED_BLUE_Pin
+                          |LED_RED_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : LED_WHITE_Pin LED_YELLOW_Pin LED_GREEN_Pin LED_BLUE_Pin
+                           LED_RED_Pin */
+  GPIO_InitStruct.Pin = LED_WHITE_Pin|LED_YELLOW_Pin|LED_GREEN_Pin|LED_BLUE_Pin
+                          |LED_RED_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+}
+
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-
+	SCH_Update();
 }
 /* USER CODE END 4 */
 
