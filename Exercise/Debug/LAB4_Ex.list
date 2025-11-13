@@ -37,13 +37,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  16 .debug_macro  000162e3  00000000  00000000  0002b010  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .debug_line   00009910  00000000  00000000  000412f3  2**0
+ 17 .debug_line   0000990d  00000000  00000000  000412f3  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_str    00081f5d  00000000  00000000  0004ac03  2**0
+ 18 .debug_str    00081f5d  00000000  00000000  0004ac00  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .comment      00000053  00000000  00000000  000ccb60  2**0
+ 19 .comment      00000053  00000000  00000000  000ccb5d  2**0
                   CONTENTS, READONLY
- 20 .debug_frame  0000271c  00000000  00000000  000ccbb4  2**2
+ 20 .debug_frame  0000271c  00000000  00000000  000ccbb0  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -570,13 +570,13 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  80003ee:	08db      	lsrs	r3, r3, #3
  80003f0:	61fb      	str	r3, [r7, #28]
 
-	int indexTmport = 0;
+	int indexImport = 0;
  80003f2:	2300      	movs	r3, #0
  80003f4:	61bb      	str	r3, [r7, #24]
-	while (indexTmport < current_size_task && adjustedDelay >= SCH_tasks_G[indexTmport].Delay)
+	while (indexImport < current_size_task && adjustedDelay >= SCH_tasks_G[indexImport].Delay)
  80003f6:	e00e      	b.n	8000416 <SCH_Add_Task+0x46>
 	{
-		adjustedDelay -= SCH_tasks_G[indexTmport].Delay;
+		adjustedDelay -= SCH_tasks_G[indexImport].Delay;
  80003f8:	495c      	ldr	r1, [pc, #368]	; (800056c <SCH_Add_Task+0x19c>)
  80003fa:	69ba      	ldr	r2, [r7, #24]
  80003fc:	4613      	mov	r3, r2
@@ -589,11 +589,11 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  800040a:	69fa      	ldr	r2, [r7, #28]
  800040c:	1ad3      	subs	r3, r2, r3
  800040e:	61fb      	str	r3, [r7, #28]
-		indexTmport++;
+		indexImport++;
  8000410:	69bb      	ldr	r3, [r7, #24]
  8000412:	3301      	adds	r3, #1
  8000414:	61bb      	str	r3, [r7, #24]
-	while (indexTmport < current_size_task && adjustedDelay >= SCH_tasks_G[indexTmport].Delay)
+	while (indexImport < current_size_task && adjustedDelay >= SCH_tasks_G[indexImport].Delay)
  8000416:	4b53      	ldr	r3, [pc, #332]	; (8000564 <SCH_Add_Task+0x194>)
  8000418:	781b      	ldrb	r3, [r3, #0]
  800041a:	461a      	mov	r2, r3
@@ -613,7 +613,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  8000436:	429a      	cmp	r2, r3
  8000438:	d2de      	bcs.n	80003f8 <SCH_Add_Task+0x28>
 	}
-	for (int i = current_size_task; i > indexTmport; i--)
+	for (int i = current_size_task; i > indexImport; i--)
  800043a:	4b4a      	ldr	r3, [pc, #296]	; (8000564 <SCH_Add_Task+0x194>)
  800043c:	781b      	ldrb	r3, [r3, #0]
  800043e:	617b      	str	r3, [r7, #20]
@@ -661,7 +661,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  800048c:	4403      	add	r3, r0
  800048e:	3310      	adds	r3, #16
  8000490:	6019      	str	r1, [r3, #0]
-	for (int i = current_size_task; i > indexTmport; i--)
+	for (int i = current_size_task; i > indexImport; i--)
  8000492:	697b      	ldr	r3, [r7, #20]
  8000494:	3b01      	subs	r3, #1
  8000496:	617b      	str	r3, [r7, #20]
@@ -671,7 +671,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  800049e:	dcd0      	bgt.n	8000442 <SCH_Add_Task+0x72>
 	}
 
-	SCH_tasks_G[indexTmport].pTask = pFunction;
+	SCH_tasks_G[indexImport].pTask = pFunction;
  80004a0:	4932      	ldr	r1, [pc, #200]	; (800056c <SCH_Add_Task+0x19c>)
  80004a2:	69ba      	ldr	r2, [r7, #24]
  80004a4:	4613      	mov	r3, r2
@@ -681,7 +681,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  80004ac:	440b      	add	r3, r1
  80004ae:	68fa      	ldr	r2, [r7, #12]
  80004b0:	601a      	str	r2, [r3, #0]
-	SCH_tasks_G[indexTmport].Delay = adjustedDelay;
+	SCH_tasks_G[indexImport].Delay = adjustedDelay;
  80004b2:	492e      	ldr	r1, [pc, #184]	; (800056c <SCH_Add_Task+0x19c>)
  80004b4:	69ba      	ldr	r2, [r7, #24]
  80004b6:	4613      	mov	r3, r2
@@ -692,7 +692,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  80004c0:	3304      	adds	r3, #4
  80004c2:	69fa      	ldr	r2, [r7, #28]
  80004c4:	601a      	str	r2, [r3, #0]
-	SCH_tasks_G[indexTmport].Period = PERIOD / TICK;
+	SCH_tasks_G[indexImport].Period = PERIOD / TICK;
  80004c6:	687b      	ldr	r3, [r7, #4]
  80004c8:	4a27      	ldr	r2, [pc, #156]	; (8000568 <SCH_Add_Task+0x198>)
  80004ca:	fba2 2303 	umull	r2, r3, r2, r3
@@ -706,7 +706,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  80004dc:	4403      	add	r3, r0
  80004de:	3308      	adds	r3, #8
  80004e0:	6019      	str	r1, [r3, #0]
-	SCH_tasks_G[indexTmport].Runme = 0;
+	SCH_tasks_G[indexImport].Runme = 0;
  80004e2:	4922      	ldr	r1, [pc, #136]	; (800056c <SCH_Add_Task+0x19c>)
  80004e4:	69ba      	ldr	r2, [r7, #24]
  80004e6:	4613      	mov	r3, r2
@@ -717,7 +717,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  80004f0:	330c      	adds	r3, #12
  80004f2:	2200      	movs	r2, #0
  80004f4:	701a      	strb	r2, [r3, #0]
-	SCH_tasks_G[indexTmport].TaskID = 0;
+	SCH_tasks_G[indexImport].TaskID = 0;
  80004f6:	491d      	ldr	r1, [pc, #116]	; (800056c <SCH_Add_Task+0x19c>)
  80004f8:	69ba      	ldr	r2, [r7, #24]
  80004fa:	4613      	mov	r3, r2
@@ -729,7 +729,7 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  8000506:	2200      	movs	r2, #0
  8000508:	601a      	str	r2, [r3, #0]
 
-	if (current_size_task != 0 && indexTmport < current_size_task) SCH_tasks_G[indexTmport + 1].Delay -= adjustedDelay;
+	if (current_size_task != 0 && indexImport < current_size_task) SCH_tasks_G[indexImport + 1].Delay -= adjustedDelay;
  800050a:	4b16      	ldr	r3, [pc, #88]	; (8000564 <SCH_Add_Task+0x194>)
  800050c:	781b      	ldrb	r3, [r3, #0]
  800050e:	2b00      	cmp	r3, #0
@@ -772,11 +772,6 @@ void SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) //setTim
  8000556:	e000      	b.n	800055a <SCH_Add_Task+0x18a>
 	if(current_size_task == SCH_MAX_TASKS) return;
  8000558:	bf00      	nop
-			SCH_tasks_G[idx + 1].Runme = 0;
-			SCH_tasks_G[idx + 1].TaskID = idx + 1;
-		}
-	}
-	current_size_task++;*/
 }
  800055a:	3724      	adds	r7, #36	; 0x24
  800055c:	46bd      	mov	sp, r7
@@ -804,15 +799,12 @@ void SCH_Update(void) // timerRun
  800057e:	685b      	ldr	r3, [r3, #4]
  8000580:	2b00      	cmp	r3, #0
  8000582:	d005      	beq.n	8000590 <SCH_Update+0x20>
-		{
-			SCH_tasks_G[0].Delay--;
+		SCH_tasks_G[0].Delay--;
  8000584:	4b08      	ldr	r3, [pc, #32]	; (80005a8 <SCH_Update+0x38>)
  8000586:	685b      	ldr	r3, [r3, #4]
  8000588:	3b01      	subs	r3, #1
  800058a:	4a07      	ldr	r2, [pc, #28]	; (80005a8 <SCH_Update+0x38>)
  800058c:	6053      	str	r3, [r2, #4]
-			//delay_update++;
-		}
 		else
 		SCH_tasks_G[0].Runme += 1;
 	}
@@ -959,11 +951,8 @@ void SCH_Dispatch_Tasks(void) // check flag
  8000676:	e000      	b.n	800067a <SCH_Dispatch_Tasks+0xce>
 	if (current_size_task == 0) return;
  8000678:	bf00      	nop
-			tmp.Period = SCH_tasks_G[0].Period;
-			SCH_Delete_Task(0);
-			SCH_Add_Task(tmp.pTask, tmp.Period * TICK, tmp.Period * TICK);
 		}
-	}*/
+	}
 }
  800067a:	3718      	adds	r7, #24
  800067c:	46bd      	mov	sp, r7
