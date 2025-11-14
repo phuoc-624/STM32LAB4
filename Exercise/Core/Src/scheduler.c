@@ -60,8 +60,12 @@ void SCH_Dispatch_Tasks(void) // check flag
 
 	if (SCH_tasks_G[0].Runme > 0)
 	{
-		for (int i = 1; i < current_size_task; i++)
-		if (SCH_tasks_G[i].Delay == 0) SCH_tasks_G[i].Runme++;
+		int i = 1;
+        while(SCH_tasks_G[i].Delay == 0)
+        {
+            SCH_tasks_G[i].Runme++;
+            i++;
+        }
 	}
 	while (SCH_tasks_G[0].Runme > 0)
 	{
